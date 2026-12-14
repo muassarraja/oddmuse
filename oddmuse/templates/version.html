@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block content %}
-  <p><strong>Oddmuse Python {{ version }}</strong></p>
-  <p>Data directory: {{ config.data_dir }}</p>
-  <p>Pages stored: {{ page_count }}</p>
+  <div class="card">
+    <p style="margin-top:0"><strong>Oddmuse Python {{ version }}</strong></p>
+    <p>Data directory: <code>{{ config.data_dir }}</code></p>
+    <p style="margin-bottom:0">Pages stored: <strong>{{ page_count }}</strong></p>
+  </div>
 {% endblock %}

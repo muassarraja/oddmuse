@@ -139,3 +139,21 @@ def test_admin_auth_and_locks(tmp_path) -> None:
     r2 = client.post("/wiki", data={"action": "editlock", "set": "1"})
     assert r2.status_code == 200
     assert "Global edit lock enabled." in r2.text
+
+
+def test_modern_frontend_assets_and_ui(tmp_path) -> None:
+    client = make_client(tmp_path)
+    css = client.get("/static/styles.css")
+    assert css.status_code == 200
+    assert "--accent:" in css.text
+
+    js = client.get("/static/app.js")
+    assert js.status_code == 200
+    assert "oddmuse-theme" in js.text
+
+    edit_page = client.get("/wiki?action=edit;id=HomePage")
+    assert edit_page.status_code == 200
+    assert 'id="live-preview-body"' in edit_page.text
+    assert 'id="theme-toggle"' in edit_page.text
+    assert 'id="global-search"' in edit_page.text
+

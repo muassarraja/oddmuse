@@ -3,40 +3,52 @@
   <a href="{{ script }}?search={{ page.id | urlencode_path }}" title="Search references to {{ page.title }}">{{ page.title }}</a>
 {% endblock %}
 
-{% block content %}
-  {% if redirect_from %}
-    <p class="notice">Redirected from <a href="{{ script }}/{{ redirect_from | urlencode_path }}?redirect=0">{{ redirect_from | normal_to_free }}</a>.</p>
-  {% endif %}
-  {% if page_locked %}
-    <p class="notice">This page is locked for editing.</p>
-  {% endif %}
-
-  <div class="content browse">
-    {{ body_html | safe }}
+{% block subheading %}
+  <div class="page-meta">
+    {% if page.exists %}
+      Revision {{ page.revision }} &middot; Updated {{ page.ts | format_ts }}{% if page.username %} by <strong>{{ page.username }}</strong>{% endif %}
+      {% if page_locked %}<span class="badge badge-danger" style="margin-left:0.4rem">Locked</span>{% endif %}
+    {% else %}
+      New page &middot; Not yet created
+    {% endif %}
   </div>
+{% endblock %}
 
-  {% if backlinks %}
-    <section class="backlinks">
-      <h3>Referenced by</h3>
-      <ul>
-        {% for bl in backlinks %}
-          <li><a href="{{ script }}/{{ bl | urlencode_path }}">{{ bl | normal_to_free }}</a></li>
-        {% endfor %}
-      </ul>
-    </section>
+{% block page_actions %}
+  <a class="btn btn-primary" href="{{ script }}?action=edit;id={{ page.id | urlencode_path }}">{{ 'Edit Page' if page.exists else 'Create Page' }}</a>
+  {% if page.exists %}
+    <a class="btn" href="{{ script }}?action=history;id={{ page.id | urlencode_path }}">History</a>
+    <a class="btn" href="{{ script }}?action=diff;id={{ page.id | urlencode_path }}">Diff</a>
+    <a class="btn btn-ghost" href="{{ script }}?action=raw;id={{ page.id | urlencode_path }}">Raw</a>
   {% endif %}
 {% endblock %}
 
-{% block footer_links %}
-  <a href="{{ script }}?action=edit;id={{ page.id | urlencode_path }}">Edit this page</a>
-  <a href="{{ script }}?action=history;id={{ page.id | urlencode_path }}">View other revisions</a>
-  {% if page.exists %}
-    <a href="{{ script }}?action=diff;id={{ page.id | urlencode_path }}">Diff</a>
-    <a href="{{ script }}?action=raw;id={{ page.id | urlencode_path }}">Raw</a>
-    <a href="{{ script }}?action=contrib;id={{ page.id | urlencode_path }}">Contributors</a>
+{% block content %}
+  {% if redirect_from %}
+    <div class="alert">Redirected from <a href="{{ script }}/{{ redirect_from | urlencode_path }}?redirect=0">{{ redirect_from | normal_to_free }}</a>.</div>
   {% endif %}
-  <a href="{{ script }}?action=admin;id={{ page.id | urlencode_path }}">Administration</a>
+
+  <article class="card">
+    <div class="prose content browse">
+      {{ body_html | safe }}
+    </div>
+
+    {% if backlinks %}
+      <section class="backlinks">
+        <h3>Referenced by</h3>
+        <div class="chip-list">
+          {% for bl in backlinks %}
+            <a class="chip" href="{{ script }}/{{ bl | urlencode_path }}">{{ bl | normal_to_free }}</a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  </article>
+{% endblock %}
+
+{% block footer_links %}
   {% if page.exists %}
-    <span>Rev {{ page.revision }} &middot; Last edited {{ page.ts | format_ts }}{% if page.username %} by {{ page.username }}{% endif %}</span>
+    <a href="{{ script }}?action=contrib;id={{ page.id | urlencode_path }}">Contributors</a> &middot;
+    <a href="{{ script }}?action=admin;id={{ page.id | urlencode_path }}">Page Admin</a>
   {% endif %}
 {% endblock %}

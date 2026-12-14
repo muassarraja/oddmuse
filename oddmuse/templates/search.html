@@ -1,22 +1,25 @@
 {% extends "base.html" %}
 {% block content %}
-  <form method="get" action="{{ script }}">
-    <input type="hidden" name="action" value="search" />
-    <input type="search" name="search" value="{{ query }}" size="40" placeholder="Search pages..." />
-    <button type="submit">Search</button>
-  </form>
+  <div class="card" style="margin-bottom:1.25rem">
+    <form method="get" action="{{ script }}" style="display:flex;gap:0.6rem">
+      <input type="hidden" name="action" value="search" />
+      <input class="input" type="search" name="search" value="{{ query }}" placeholder="Search page titles and content (supports regex)..." autofocus />
+      <button class="btn btn-primary" type="submit">Search</button>
+    </form>
+  </div>
 
   {% if query %}
-    <p>Found {{ matches | length }} matching page(s) for <strong>{{ query }}</strong>.</p>
+    <p class="page-meta" style="margin-bottom:1rem">Found <strong>{{ matches | length }}</strong> matching page(s) for "{{ query }}".</p>
     {% if matches %}
-      <ul>
+      <div style="display:flex;flex-direction:column;gap:0.65rem">
         {% for m in matches %}
-          <li>
-            <a href="{{ script }}/{{ m.page_id | urlencode_path }}">{{ m.title }}</a>
-            {% if m.snippet %}<p>{{ m.snippet }}</p>{% endif %}
-          </li>
+          <a class="page-tile" href="{{ script }}/{{ m.page_id | urlencode_path }}">
+            <div class="page-tile-title">{{ m.title }}</div>
+            {% if m.snippet %}<div style="font-size:0.88rem;color:var(--text-muted);margin:0.25rem 0">{{ m.snippet }}</div>{% endif %}
+            <div class="page-tile-meta">Revision {{ m.revision }} &middot; Updated {{ m.ts | format_ts }}</div>
+          </a>
         {% endfor %}
-      </ul>
+      </div>
     {% endif %}
   {% endif %}
 {% endblock %}

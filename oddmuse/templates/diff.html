@@ -1,27 +1,34 @@
 {% extends "base.html" %}
-{% block content %}
-  <p>Comparing revision {{ rev_a }} to revision {{ rev_b }} of <a href="{{ script }}/{{ page.id | urlencode_path }}">{{ page.title }}</a>.</p>
-  {% if not unified_diff %}
-    <p>No differences between these revisions.</p>
-  {% else %}
-    <table>
-      <thead>
-        <tr><th>Old</th><th>New</th><th>Line</th></tr>
-      </thead>
-      <tbody>
-        {% for line in diff_lines %}
-          <tr class="diff-{{ line.kind }}">
-            <td>{{ line.old_line or "" }}</td>
-            <td>{{ line.new_line or "" }}</td>
-            <td><pre style="margin:0;border:0;background:transparent;padding:0">{% if line.kind == "add" %}+{% elif line.kind == "del" %}-{% else %} {% endif %}{{ line.text }}</pre></td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% endif %}
+{% block subheading %}
+  <div class="page-meta">
+    Comparing revision {{ rev_a }} &rarr; revision {{ rev_b }} of <strong>{{ page.title }}</strong>
+  </div>
 {% endblock %}
 
-{% block footer_links %}
-  <a href="{{ script }}/{{ page.id | urlencode_path }}">Back to {{ page.title }}</a>
-  <a href="{{ script }}?action=history;id={{ page.id | urlencode_path }}">History</a>
+{% block page_actions %}
+  <a class="btn" href="{{ script }}/{{ page.id | urlencode_path }}">Back to Page</a>
+  <a class="btn" href="{{ script }}?action=history;id={{ page.id | urlencode_path }}">History</a>
+{% endblock %}
+
+{% block content %}
+  <div class="card" style="padding:1rem">
+    {% if not unified_diff %}
+      <p style="margin:0.5rem">No differences between revision {{ rev_a }} and revision {{ rev_b }}.</p>
+    {% else %}
+      <div class="table-wrap" style="margin:0">
+        <table class="diff-table">
+          <tbody>
+            {% for line in diff_lines %}
+              <tr class="diff-{{ line.kind }}">
+                <td class="diff-num">{{ line.old_line or "" }}</td>
+                <td class="diff-num">{{ line.new_line or "" }}</td>
+                <td class="diff-sign">{% if line.kind == "add" %}+{% elif line.kind == "del" %}-{% else %} {% endif %}</td>
+                <td>{{ line.text }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
 {% endblock %}

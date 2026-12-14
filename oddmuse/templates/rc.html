@@ -1,36 +1,43 @@
 {% extends "base.html" %}
+{% block subheading %}
+  <div class="page-meta">{{ total_entries }} change(s) in the last {{ days }} day(s)</div>
+{% endblock %}
+
+{% block page_actions %}
+  <a class="btn" href="{{ script }}?action=rss">RSS Feed</a>
+{% endblock %}
+
 {% block content %}
-  <p>
-    Days:
+  <div class="pill-bar">
     {% for d in config.rc_days %}
-      <a href="{{ script }}?action=rc;days={{ d }};showedit={{ '1' if show_edits else '0' }};all={{ '1' if show_all else '0' }}">{{ d }}</a>
+      <a class="pill {% if days == d %}active{% endif %}" href="{{ script }}?action=rc;days={{ d }};showedit={{ '1' if show_edits else '0' }};all={{ '1' if show_all else '0' }}">{{ d }}d</a>
     {% endfor %}
-    &middot;
-    <a href="{{ script }}?action=rc;days={{ days }};showedit={{ '0' if show_edits else '1' }};all={{ '1' if show_all else '0' }}">{{ 'Hide minor edits' if show_edits else 'Show minor edits' }}</a>
-    &middot;
-    <a href="{{ script }}?action=rc;days={{ days }};showedit={{ '1' if show_edits else '0' }};all={{ '0' if show_all else '1' }}">{{ 'Group by page' if show_all else 'Show all edits' }}</a>
-    &middot;
-    <a href="{{ script }}?action=rss">RSS</a>
-  </p>
+    <a class="pill {% if not show_edits %}active{% endif %}" href="{{ script }}?action=rc;days={{ days }};showedit={{ '0' if show_edits else '1' }};all={{ '1' if show_all else '0' }}">{{ 'Hide minor' if show_edits else 'Show minor' }}</a>
+    <a class="pill {% if show_all %}active{% endif %}" href="{{ script }}?action=rc;days={{ days }};showedit={{ '1' if show_edits else '0' }};all={{ '0' if show_all else '1' }}">{{ 'Group by page' if show_all else 'Show all edits' }}</a>
+  </div>
 
   {% if not grouped_entries %}
-    <p>No recent changes in the last {{ days }} day(s).</p>
+    <div class="card"><p style="margin:0;color:var(--text-subtle)">No recent changes in the last {{ days }} day(s).</p></div>
   {% else %}
     {% for day, items in grouped_entries %}
-      <h3>{{ day }}</h3>
-      <ul>
+      <section class="rc-day">
+        <h2 class="rc-day-title">{{ day }}</h2>
         {% for item in items %}
-          <li>
-            {{ item.ts | format_time }} &mdash;
-            <a href="{{ script }}/{{ item.page_id | urlencode_path }}">{{ item.title }}</a>
-            (<a href="{{ script }}?action=diff;id={{ item.page_id | urlencode_path }};revision={{ item.revision }}">diff</a>,
-             <a href="{{ script }}?action=history;id={{ item.page_id | urlencode_path }}">history</a>)
-            &mdash; {{ item.author }}
-            {% if item.minor %}<em>(minor)</em>{% endif %}
-            {% if item.summary %}: <strong>{{ item.summary }}</strong>{% endif %}
-          </li>
+          <div class="rc-item">
+            <div class="rc-item-main">
+              <span class="badge">{{ item.ts | format_time }}</span>
+              <a href="{{ script }}/{{ item.page_id | urlencode_path }}"><strong>{{ item.title }}</strong></a>
+              <span style="color:var(--text-subtle);font-size:0.86rem">by {{ item.author }}</span>
+              {% if item.minor %}<span class="badge">minor</span>{% endif %}
+              {% if item.summary %}<span style="color:var(--text-muted);font-size:0.88rem">&mdash; {{ item.summary }}</span>{% endif %}
+            </div>
+            <div class="rc-item-links">
+              <a class="btn btn-sm" href="{{ script }}?action=diff;id={{ item.page_id | urlencode_path }};revision={{ item.revision }}">Diff</a>
+              <a class="btn btn-sm btn-ghost" href="{{ script }}?action=history;id={{ item.page_id | urlencode_path }}">History</a>
+            </div>
+          </div>
         {% endfor %}
-      </ul>
+      </section>
     {% endfor %}
   {% endif %}
 {% endblock %}

@@ -3,51 +3,120 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>{{ config.site_name }}: {{ title }}</title>
+  <title>{{ config.site_name }} &middot; {{ title }}</title>
   <link rel="alternate" type="application/rss+xml" title="{{ config.site_name }}" href="{{ script }}?action=rss" />
-  <style>
-    body { font-family: Georgia, serif; max-width: 820px; margin: 1.5rem auto; padding: 0 1rem; color: #222; line-height: 1.6; }
-    header nav { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 0.5rem; margin-bottom: 1rem; }
-    header nav form { margin-left: auto; }
-    footer { margin-top: 2rem; border-top: 1px solid #ccc; padding-top: 0.75rem; font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
-    pre { background: #f5f5f5; padding: 0.75rem; overflow-x: auto; border: 1px solid #ddd; }
-    code { background: #f5f5f5; padding: 0.1rem 0.25rem; }
-    .notice { background: #eef6ff; border: 1px solid #99c2ff; padding: 0.6rem 0.85rem; margin-bottom: 1rem; }
-    .error { background: #fff0f0; border: 1px solid #e08080; padding: 0.6rem 0.85rem; margin-bottom: 1rem; color: #900; }
-    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
-    th, td { border: 1px solid #ccc; padding: 0.4rem 0.6rem; text-align: left; }
-    .diff-add { background: #e6ffec; }
-    .diff-del { background: #ffebe9; }
-    textarea { width: 100%; font-family: monospace; font-size: 0.95rem; }
-  </style>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script>
+    (function(){
+      var t = localStorage.getItem("oddmuse-theme");
+      if (!t && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) t = "dark";
+      if (t) document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
 </head>
 <body>
-  <header>
-    <nav>
-      <a href="{{ script }}/{{ config.home_page | urlencode_path }}">{{ config.home_page | normal_to_free }}</a>
-      <a href="{{ script }}/{{ config.rc_name | urlencode_path }}">{{ config.rc_name }}</a>
-      <a href="{{ script }}?action=index">All Pages</a>
-      <a href="{{ script }}?action=random">Random</a>
-      <a href="{{ script }}?action=admin">Administration</a>
-      <form method="get" action="{{ script }}">
-        <label for="search">Search:</label>
-        <input id="search" type="search" name="search" value="{{ query | default('') }}" size="16" />
-        <button type="submit">Go</button>
-      </form>
-    </nav>
-    <h1>{% block heading %}{{ title }}{% endblock %}</h1>
+  <header class="topbar">
+    <button id="mobile-menu-btn" class="btn btn-icon mobile-menu-btn" type="button" aria-label="Toggle navigation">&#9776;</button>
+    <a class="brand" href="{{ script }}/{{ config.home_page | urlencode_path }}">
+      <span class="brand-mark">O</span>
+      <span>{{ config.site_name }}</span>
+    </a>
+
+    <form class="search-wrap" method="get" action="{{ script }}">
+      <span class="search-icon" aria-hidden="true">&#128269;</span>
+      <input
+        id="global-search"
+        class="search-input"
+        type="search"
+        name="search"
+        value="{{ query | default('') }}"
+        placeholder="Search pages..."
+        autocomplete="off"
+      />
+      <span class="search-kbd">/</span>
+      <div id="search-dropdown" class="search-dropdown" role="listbox"></div>
+    </form>
+
+    <div class="topbar-actions">
+      <button id="new-page-btn" class="btn btn-primary" type="button">+ New Page</button>
+      <button id="theme-toggle" class="btn" type="button">Dark</button>
+    </div>
   </header>
 
-  {% if message %}<div class="notice">{{ message }}</div>{% endif %}
-  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <div class="shell">
+    <aside id="sidebar" class="sidebar">
+      <div>
+        <div class="nav-section-title">Workspace</div>
+        <ul class="nav-list">
+          <li><a href="{{ script }}/{{ config.home_page | urlencode_path }}">{{ config.home_page | normal_to_free }}</a></li>
+          <li><a href="{{ script }}/{{ config.rc_name | urlencode_path }}">{{ config.rc_name }}</a></li>
+          <li><a href="{{ script }}?action=index">All Pages <span class="badge" style="margin-left:auto">{{ page_count }}</span></a></li>
+          <li><a href="{{ script }}?action=random">Random Page</a></li>
+          <li><a href="{{ script }}?action=admin">Administration</a></li>
+        </ul>
+      </div>
 
-  <main>
-    {% block content %}{% endblock %}
-  </main>
+      <div>
+        <div class="nav-section-title">
+          <span>Pages</span>
+          <span class="badge">{{ page_count }}</span>
+        </div>
+        {% if sidebar_pages %}
+          <ul class="nav-list">
+            {% for pid in sidebar_pages %}
+              <li><a href="{{ script }}/{{ pid | urlencode_path }}">{{ pid | normal_to_free }}</a></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p style="font-size:0.83rem;color:var(--text-subtle);padding:0 0.6rem;margin:0.3rem 0">No pages created yet.</p>
+        {% endif %}
+      </div>
+    </aside>
 
-  <footer>
-    {% block footer_links %}{% endblock %}
-    <span>Powered by <a href="{{ script }}?action=version">Oddmuse Python {{ version }}</a></span>
-  </footer>
+    <div class="main-wrap">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">{% block heading %}{{ title }}{% endblock %}</h1>
+          {% block subheading %}{% endblock %}
+        </div>
+        <div class="page-actions">
+          {% block page_actions %}{% endblock %}
+        </div>
+      </div>
+
+      {% if message %}<div class="alert">{{ message }}</div>{% endif %}
+      {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+      <main>
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="site-footer">
+        <div>{% block footer_links %}{% endblock %}</div>
+        <div>
+          <a href="{{ script }}?action=rss">RSS</a> &middot;
+          <a href="{{ script }}?action=version">Oddmuse Python {{ version }}</a>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="new-page-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="new-page-modal-title">
+    <div class="modal">
+      <h3 id="new-page-modal-title">Create a new page</h3>
+      <form id="new-page-form" data-script="{{ script }}">
+        <div class="field">
+          <label for="new-page-title">Page title</label>
+          <input id="new-page-title" class="input" type="text" placeholder="e.g. Architecture Notes" required />
+        </div>
+        <div class="modal-actions">
+          <button id="new-page-cancel" class="btn" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Create &amp; Edit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/static/app.js" defer></script>
 </body>
 </html>

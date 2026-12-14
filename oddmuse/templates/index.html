@@ -1,16 +1,21 @@
 {% extends "base.html" %}
+{% block subheading %}
+  <div class="page-meta">{{ pages | length }} page(s) stored in this wiki</div>
+{% endblock %}
+
 {% block content %}
-  <p>{{ pages | length }} page(s) in this wiki.</p>
   {% if pages %}
-    <ul>
+    <div class="card-grid">
       {% for p in pages %}
-        <li>
-          <a href="{{ script }}/{{ p.id | urlencode_path }}">{{ p.title }}</a>
-          (rev {{ p.revision }}, {{ p.ts | format_ts }})
-        </li>
+        <a class="page-tile" href="{{ script }}/{{ p.id | urlencode_path }}">
+          <div class="page-tile-title">{{ p.title }}</div>
+          <div class="page-tile-meta">Rev {{ p.revision }} &middot; {{ p.ts | format_ts }}</div>
+        </a>
       {% endfor %}
-    </ul>
+    </div>
   {% else %}
-    <p>No pages yet. <a href="{{ script }}?action=edit;id={{ config.home_page | urlencode_path }}">Create {{ config.home_page }}</a>.</p>
+    <div class="card">
+      <p style="margin:0">No pages yet. <a href="{{ script }}?action=edit;id={{ config.home_page | urlencode_path }}">Create {{ config.home_page | normal_to_free }}</a>.</p>
+    </div>
   {% endif %}
 {% endblock %}

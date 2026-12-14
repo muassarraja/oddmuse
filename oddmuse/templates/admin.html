@@ -1,31 +1,47 @@
 {% extends "base.html" %}
 {% block content %}
-  <ul>
-    <li><a href="{{ script }}?action=password">Login / Preferences</a></li>
-    <li><a href="{{ script }}?action=index">Index of all pages ({{ page_count }})</a></li>
-    <li><a href="{{ script }}?action=rss">RSS Feed</a></li>
-    <li><a href="{{ script }}?action=version">Version information</a></li>
-  </ul>
+  <div class="card-grid" style="margin-bottom:1.25rem">
+    <a class="page-tile" href="{{ script }}?action=password">
+      <div class="page-tile-title">Login &amp; Preferences</div>
+      <div class="page-tile-meta">Set username or admin/edit password</div>
+    </a>
+    <a class="page-tile" href="{{ script }}?action=index">
+      <div class="page-tile-title">All Pages ({{ page_count }})</div>
+      <div class="page-tile-meta">Browse complete wiki index</div>
+    </a>
+    <a class="page-tile" href="{{ script }}?action=rss">
+      <div class="page-tile-title">RSS 2.0 Feed</div>
+      <div class="page-tile-meta">Subscribe to RecentChanges</div>
+    </a>
+    <a class="page-tile" href="{{ script }}?action=version">
+      <div class="page-tile-title">Version Info</div>
+      <div class="page-tile-meta">Oddmuse Python {{ version }}</div>
+    </a>
+  </div>
 
-  {% if is_admin %}
-    <h2>Administrative Actions</h2>
-    <form method="post" action="{{ script }}">
-      <input type="hidden" name="action" value="editlock" />
-      <input type="hidden" name="set" value="{{ '0' if edit_locked else '1' }}" />
-      <button type="submit">{{ 'Unlock site editing' if edit_locked else 'Lock entire site for editing' }}</button>
-    </form>
+  <div class="card">
+    <h2 style="margin-top:0;font-size:1.1rem">Administrative Controls</h2>
+    {% if is_admin %}
+      <div style="display:flex;flex-wrap:wrap;gap:0.65rem">
+        <form method="post" action="{{ script }}">
+          <input type="hidden" name="action" value="editlock" />
+          <input type="hidden" name="set" value="{{ '0' if edit_locked else '1' }}" />
+          <button class="btn" type="submit">{{ 'Unlock Site Editing' if edit_locked else 'Lock Site Editing' }}</button>
+        </form>
 
-    <form method="post" action="{{ script }}/{{ page.id | urlencode_path }}" style="margin-top:0.5rem">
-      <input type="hidden" name="action" value="pagelock" />
-      <input type="hidden" name="set" value="{{ '0' if page_locked else '1' }}" />
-      <button type="submit">{{ 'Unlock' if page_locked else 'Lock' }} {{ page.title }}</button>
-    </form>
+        <form method="post" action="{{ script }}/{{ page.id | urlencode_path }}">
+          <input type="hidden" name="action" value="pagelock" />
+          <input type="hidden" name="set" value="{{ '0' if page_locked else '1' }}" />
+          <button class="btn" type="submit">{{ 'Unlock' if page_locked else 'Lock' }} {{ page.title }}</button>
+        </form>
 
-    <form method="post" action="{{ script }}" style="margin-top:0.5rem">
-      <input type="hidden" name="action" value="maintain" />
-      <button type="submit">Run Maintenance</button>
-    </form>
-  {% else %}
-    <p>Log in with an administrator password to manage locks and maintenance.</p>
-  {% endif %}
+        <form method="post" action="{{ script }}">
+          <input type="hidden" name="action" value="maintain" />
+          <button class="btn btn-primary" type="submit">Run Maintenance</button>
+        </form>
+      </div>
+    {% else %}
+      <p style="margin:0;color:var(--text-subtle)">Log in with an administrator password to manage locks and maintenance.</p>
+    {% endif %}
+  </div>
 {% endblock %}

@@ -1,44 +1,55 @@
 {% extends "base.html" %}
-{% block content %}
-  {% if not revisions %}
-    <p>No revisions exist for {{ page.title }} yet.</p>
-  {% else %}
-    <table>
-      <thead>
-        <tr>
-          <th>Revision</th>
-          <th>Date</th>
-          <th>Author</th>
-          <th>Summary</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for rev in revisions %}
-          <tr>
-            <td><a href="{{ script }}/{{ page.id | urlencode_path }}?revision={{ rev.revision }}">r{{ rev.revision }}</a>{% if rev.minor %} (minor){% endif %}</td>
-            <td>{{ rev.ts | format_ts }}</td>
-            <td>{{ rev.username or rev.host or "Anonymous" }}</td>
-            <td>{{ rev.summary }}</td>
-            <td>
-              {% if rev.revision > 1 %}
-                <a href="{{ script }}?action=diff;id={{ page.id | urlencode_path }};revision={{ rev.revision }};diffrevision={{ rev.revision - 1 }}">Diff</a>
-              {% endif %}
-              {% if not loop.first and can_edit %}
-                <form method="post" action="{{ script }}/{{ page.id | urlencode_path }}" style="display:inline">
-                  <input type="hidden" name="action" value="rollback" />
-                  <input type="hidden" name="revision" value="{{ rev.revision }}" />
-                  <button type="submit">Rollback</button>
-                </form>
-              {% endif %}
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  {% endif %}
+{% block page_actions %}
+  <a class="btn" href="{{ script }}/{{ page.id | urlencode_path }}">Back to {{ page.title }}</a>
+  <a class="btn btn-primary" href="{{ script }}?action=edit;id={{ page.id | urlencode_path }}">Edit Page</a>
 {% endblock %}
 
-{% block footer_links %}
-  <a href="{{ script }}/{{ page.id | urlencode_path }}">Back to {{ page.title }}</a>
+{% block content %}
+  <div class="card">
+    {% if not revisions %}
+      <p>No revisions exist for {{ page.title }} yet.</p>
+    {% else %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Revision</th>
+              <th>Timestamp</th>
+              <th>Author</th>
+              <th>Summary</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rev in revisions %}
+              <tr>
+                <td>
+                  <a href="{{ script }}/{{ page.id | urlencode_path }}?revision={{ rev.revision }}"><strong>r{{ rev.revision }}</strong></a>
+                  {% if loop.first %}<span class="badge badge-accent">current</span>{% endif %}
+                  {% if rev.minor %}<span class="badge">minor</span>{% endif %}
+                </td>
+                <td>{{ rev.ts | format_ts }}</td>
+                <td>{{ rev.username or rev.host or "Anonymous" }}</td>
+                <td>{{ rev.summary or "&mdash;" | safe }}</td>
+                <td>
+                  <div style="display:flex;gap:0.4rem;align-items:center">
+                    {% if rev.revision > 1 %}
+                      <a class="btn btn-sm" href="{{ script }}?action=diff;id={{ page.id | urlencode_path }};revision={{ rev.revision }};diffrevision={{ rev.revision - 1 }}">Diff</a>
+                    {% endif %}
+                    {% if not loop.first and can_edit %}
+                      <form method="post" action="{{ script }}/{{ page.id | urlencode_path }}" style="display:inline">
+                        <input type="hidden" name="action" value="rollback" />
+                        <input type="hidden" name="revision" value="{{ rev.revision }}" />
+                        <button class="btn btn-sm" type="submit">Rollback</button>
+                      </form>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
 {% endblock %}

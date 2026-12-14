@@ -1,32 +1,70 @@
 {% extends "base.html" %}
-{% block content %}
-  {% if preview_html %}
-    <section class="preview">
-      <h2>Preview</h2>
-      <div class="content browse">{{ preview_html | safe }}</div>
-      <hr />
-    </section>
-  {% endif %}
+{% block subheading %}
+  <div class="page-meta">
+    Editing <strong>{{ page.title }}</strong>{% if page.exists %} (based on revision {{ page.revision }}){% else %} (new page){% endif %}
+    &middot; Tip: press Ctrl/Cmd+S to save
+  </div>
+{% endblock %}
 
-  <form method="post" action="{{ script }}/{{ page.id | urlencode_path }}">
+{% block page_actions %}
+  <a class="btn" href="{{ script }}/{{ page.id | urlencode_path }}">Back to Page</a>
+{% endblock %}
+
+{% block content %}
+  <form id="wiki-edit-form" method="post" action="{{ script }}/{{ page.id | urlencode_path }}">
     <input type="hidden" name="title" value="{{ page.id }}" />
     <input type="hidden" name="old_revision" value="{{ page.revision }}" />
-    <p>
-      <textarea name="text" rows="18" {% if not editable %}readonly{% endif %}>{{ text_value }}</textarea>
-    </p>
-    <p>
-      <label for="summary">Summary:</label>
-      <input id="summary" type="text" name="summary" value="{{ summary_value }}" size="50" />
-    </p>
-    <p>
-      <label for="username">Username:</label>
-      <input id="username" type="text" name="username" value="{{ username }}" size="25" />
-      <label><input type="checkbox" name="recent_edit" value="on" {% if minor_value %}checked{% endif %} /> Minor edit</label>
-    </p>
-    <p>
-      <button type="submit" name="Save" value="Save" {% if not editable %}disabled{% endif %}>Save</button>
-      <button type="submit" name="Preview" value="Preview">Preview</button>
-      <a href="{{ script }}/{{ page.id | urlencode_path }}">Cancel</a>
-    </p>
+
+    <div class="editor-toolbar" role="toolbar" aria-label="Formatting">
+      <button class="btn btn-sm" type="button" data-md-action="h2">H2</button>
+      <button class="btn btn-sm" type="button" data-md-action="bold"><strong>B</strong></button>
+      <button class="btn btn-sm" type="button" data-md-action="italic"><em>I</em></button>
+      <button class="btn btn-sm" type="button" data-md-action="link">[[Link]]</button>
+      <button class="btn btn-sm" type="button" data-md-action="code">Code</button>
+      <button class="btn btn-sm" type="button" data-md-action="codeblock">Block</button>
+      <button class="btn btn-sm" type="button" data-md-action="list">List</button>
+      <button class="btn btn-sm" type="button" data-md-action="quote">Quote</button>
+    </div>
+
+    <div class="editor-split">
+      <div class="editor-pane">
+        <div class="editor-pane-header">Wiki Source</div>
+        <textarea
+          id="editor-textarea"
+          class="editor-textarea"
+          name="text"
+          data-page-id="{{ page.id }}"
+          placeholder="Write using Oddmuse markup (= Heading =, [[Wiki Link]], **bold**, * lists, ```code```)..."
+          {% if not editable %}readonly{% endif %}
+        >{{ text_value }}</textarea>
+      </div>
+      <div class="editor-pane editor-preview-pane">
+        <div class="editor-pane-header">Live Preview</div>
+        <div id="live-preview-body" class="editor-preview-body prose">
+          {% if preview_html %}{{ preview_html | safe }}{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label for="summary">Edit summary</label>
+        <input id="summary" class="input" type="text" name="summary" value="{{ summary_value }}" placeholder="Describe what changed..." />
+      </div>
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" class="input" type="text" name="username" value="{{ username }}" placeholder="Anonymous" />
+      </div>
+      <label class="checkbox-label">
+        <input type="checkbox" name="recent_edit" value="on" {% if minor_value %}checked{% endif %} />
+        Minor edit
+      </label>
+    </div>
+
+    <div style="display:flex;gap:0.6rem;margin-top:1.1rem">
+      <button class="btn btn-primary" type="submit" name="Save" value="Save" {% if not editable %}disabled{% endif %}>Save Page</button>
+      <button class="btn" type="submit" name="Preview" value="Preview">Server Preview</button>
+      <a class="btn btn-ghost" href="{{ script }}/{{ page.id | urlencode_path }}">Cancel</a>
+    </div>
   </form>
 {% endblock %}

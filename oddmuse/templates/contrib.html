@@ -1,16 +1,23 @@
 {% extends "base.html" %}
-{% block content %}
-  {% if contributors %}
-    <ul>
-      {% for author, count in contributors %}
-        <li>{{ author }} &mdash; {{ count }} edit(s)</li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <p>No contributors recorded yet.</p>
-  {% endif %}
+{% block page_actions %}
+  <a class="btn" href="{{ script }}/{{ page.id | urlencode_path }}">Back to {{ page.title }}</a>
 {% endblock %}
 
-{% block footer_links %}
-  <a href="{{ script }}/{{ page.id | urlencode_path }}">Back to {{ page.title }}</a>
+{% block content %}
+  <div class="card">
+    {% if contributors %}
+      <table class="data-table">
+        <thead>
+          <tr><th>Contributor</th><th>Edits</th></tr>
+        </thead>
+        <tbody>
+          {% for author, count in contributors %}
+            <tr><td>{{ author }}</td><td><span class="badge badge-accent">{{ count }}</span></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p style="margin:0;color:var(--text-subtle)">No contributors recorded yet.</p>
+    {% endif %}
+  </div>
 {% endblock %}
