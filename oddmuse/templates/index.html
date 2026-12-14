@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+  <p>{{ pages | length }} page(s) in this wiki.</p>
+  {% if pages %}
+    <ul>
+      {% for p in pages %}
+        <li>
+          <a href="{{ script }}/{{ p.id | urlencode_path }}">{{ p.title }}</a>
+          (rev {{ p.revision }}, {{ p.ts | format_ts }})
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No pages yet. <a href="{{ script }}?action=edit;id={{ config.home_page | urlencode_path }}">Create {{ config.home_page }}</a>.</p>
+  {% endif %}
+{% endblock %}

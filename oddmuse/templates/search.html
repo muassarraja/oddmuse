@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+  <form method="get" action="{{ script }}">
+    <input type="hidden" name="action" value="search" />
+    <input type="search" name="search" value="{{ query }}" size="40" placeholder="Search pages..." />
+    <button type="submit">Search</button>
+  </form>
+
+  {% if query %}
+    <p>Found {{ matches | length }} matching page(s) for <strong>{{ query }}</strong>.</p>
+    {% if matches %}
+      <ul>
+        {% for m in matches %}
+          <li>
+            <a href="{{ script }}/{{ m.page_id | urlencode_path }}">{{ m.title }}</a>
+            {% if m.snippet %}<p>{{ m.snippet }}</p>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  {% endif %}
+{% endblock %}

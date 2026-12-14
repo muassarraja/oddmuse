@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+  {% if preview_html %}
+    <section class="preview">
+      <h2>Preview</h2>
+      <div class="content browse">{{ preview_html | safe }}</div>
+      <hr />
+    </section>
+  {% endif %}
+
+  <form method="post" action="{{ script }}/{{ page.id | urlencode_path }}">
+    <input type="hidden" name="title" value="{{ page.id }}" />
+    <input type="hidden" name="old_revision" value="{{ page.revision }}" />
+    <p>
+      <textarea name="text" rows="18" {% if not editable %}readonly{% endif %}>{{ text_value }}</textarea>
+    </p>
+    <p>
+      <label for="summary">Summary:</label>
+      <input id="summary" type="text" name="summary" value="{{ summary_value }}" size="50" />
+    </p>
+    <p>
+      <label for="username">Username:</label>
+      <input id="username" type="text" name="username" value="{{ username }}" size="25" />
+      <label><input type="checkbox" name="recent_edit" value="on" {% if minor_value %}checked{% endif %} /> Minor edit</label>
+    </p>
+    <p>
+      <button type="submit" name="Save" value="Save" {% if not editable %}disabled{% endif %}>Save</button>
+      <button type="submit" name="Preview" value="Preview">Preview</button>
+      <a href="{{ script }}/{{ page.id | urlencode_path }}">Cancel</a>
+    </p>
+  </form>
+{% endblock %}

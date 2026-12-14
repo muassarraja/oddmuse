@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+  <ul>
+    <li><a href="{{ script }}?action=password">Login / Preferences</a></li>
+    <li><a href="{{ script }}?action=index">Index of all pages ({{ page_count }})</a></li>
+    <li><a href="{{ script }}?action=rss">RSS Feed</a></li>
+    <li><a href="{{ script }}?action=version">Version information</a></li>
+  </ul>
+
+  {% if is_admin %}
+    <h2>Administrative Actions</h2>
+    <form method="post" action="{{ script }}">
+      <input type="hidden" name="action" value="editlock" />
+      <input type="hidden" name="set" value="{{ '0' if edit_locked else '1' }}" />
+      <button type="submit">{{ 'Unlock site editing' if edit_locked else 'Lock entire site for editing' }}</button>
+    </form>
+
+    <form method="post" action="{{ script }}/{{ page.id | urlencode_path }}" style="margin-top:0.5rem">
+      <input type="hidden" name="action" value="pagelock" />
+      <input type="hidden" name="set" value="{{ '0' if page_locked else '1' }}" />
+      <button type="submit">{{ 'Unlock' if page_locked else 'Lock' }} {{ page.title }}</button>
+    </form>
+
+    <form method="post" action="{{ script }}" style="margin-top:0.5rem">
+      <input type="hidden" name="action" value="maintain" />
+      <button type="submit">Run Maintenance</button>
+    </form>
+  {% else %}
+    <p>Log in with an administrator password to manage locks and maintenance.</p>
+  {% endif %}
+{% endblock %}

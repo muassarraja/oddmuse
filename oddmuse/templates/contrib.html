@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+  {% if contributors %}
+    <ul>
+      {% for author, count in contributors %}
+        <li>{{ author }} &mdash; {{ count }} edit(s)</li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No contributors recorded yet.</p>
+  {% endif %}
+{% endblock %}
+
+{% block footer_links %}
+  <a href="{{ script }}/{{ page.id | urlencode_path }}">Back to {{ page.title }}</a>
+{% endblock %}

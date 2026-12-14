@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ config.site_name }}: {{ title }}</title>
+  <link rel="alternate" type="application/rss+xml" title="{{ config.site_name }}" href="{{ script }}?action=rss" />
+  <style>
+    body { font-family: Georgia, serif; max-width: 820px; margin: 1.5rem auto; padding: 0 1rem; color: #222; line-height: 1.6; }
+    header nav { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 0.5rem; margin-bottom: 1rem; }
+    header nav form { margin-left: auto; }
+    footer { margin-top: 2rem; border-top: 1px solid #ccc; padding-top: 0.75rem; font-size: 0.9rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    pre { background: #f5f5f5; padding: 0.75rem; overflow-x: auto; border: 1px solid #ddd; }
+    code { background: #f5f5f5; padding: 0.1rem 0.25rem; }
+    .notice { background: #eef6ff; border: 1px solid #99c2ff; padding: 0.6rem 0.85rem; margin-bottom: 1rem; }
+    .error { background: #fff0f0; border: 1px solid #e08080; padding: 0.6rem 0.85rem; margin-bottom: 1rem; color: #900; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+    th, td { border: 1px solid #ccc; padding: 0.4rem 0.6rem; text-align: left; }
+    .diff-add { background: #e6ffec; }
+    .diff-del { background: #ffebe9; }
+    textarea { width: 100%; font-family: monospace; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="{{ script }}/{{ config.home_page | urlencode_path }}">{{ config.home_page | normal_to_free }}</a>
+      <a href="{{ script }}/{{ config.rc_name | urlencode_path }}">{{ config.rc_name }}</a>
+      <a href="{{ script }}?action=index">All Pages</a>
+      <a href="{{ script }}?action=random">Random</a>
+      <a href="{{ script }}?action=admin">Administration</a>
+      <form method="get" action="{{ script }}">
+        <label for="search">Search:</label>
+        <input id="search" type="search" name="search" value="{{ query | default('') }}" size="16" />
+        <button type="submit">Go</button>
+      </form>
+    </nav>
+    <h1>{% block heading %}{{ title }}{% endblock %}</h1>
+  </header>
+
+  {% if message %}<div class="notice">{{ message }}</div>{% endif %}
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    {% block footer_links %}{% endblock %}
+    <span>Powered by <a href="{{ script }}?action=version">Oddmuse Python {{ version }}</a></span>
+  </footer>
+</body>
+</html>

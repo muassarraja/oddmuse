@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+  <p>
+    Days:
+    {% for d in config.rc_days %}
+      <a href="{{ script }}?action=rc;days={{ d }};showedit={{ '1' if show_edits else '0' }};all={{ '1' if show_all else '0' }}">{{ d }}</a>
+    {% endfor %}
+    &middot;
+    <a href="{{ script }}?action=rc;days={{ days }};showedit={{ '0' if show_edits else '1' }};all={{ '1' if show_all else '0' }}">{{ 'Hide minor edits' if show_edits else 'Show minor edits' }}</a>
+    &middot;
+    <a href="{{ script }}?action=rc;days={{ days }};showedit={{ '1' if show_edits else '0' }};all={{ '0' if show_all else '1' }}">{{ 'Group by page' if show_all else 'Show all edits' }}</a>
+    &middot;
+    <a href="{{ script }}?action=rss">RSS</a>
+  </p>
+
+  {% if not grouped_entries %}
+    <p>No recent changes in the last {{ days }} day(s).</p>
+  {% else %}
+    {% for day, items in grouped_entries %}
+      <h3>{{ day }}</h3>
+      <ul>
+        {% for item in items %}
+          <li>
+            {{ item.ts | format_time }} &mdash;
+            <a href="{{ script }}/{{ item.page_id | urlencode_path }}">{{ item.title }}</a>
+            (<a href="{{ script }}?action=diff;id={{ item.page_id | urlencode_path }};revision={{ item.revision }}">diff</a>,
+             <a href="{{ script }}?action=history;id={{ item.page_id | urlencode_path }}">history</a>)
+            &mdash; {{ item.author }}
+            {% if item.minor %}<em>(minor)</em>{% endif %}
+            {% if item.summary %}: <strong>{{ item.summary }}</strong>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endfor %}
+  {% endif %}
+{% endblock %}

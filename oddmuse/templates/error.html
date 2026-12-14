@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+  <p><a href="{{ script }}/{{ config.home_page | urlencode_path }}">Return to {{ config.home_page | normal_to_free }}</a></p>
+{% endblock %}
