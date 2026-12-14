@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-title-bar">
+  <h1>
+    {% if replaced_with is not none %}
+      Replaced: {{ search_query }} &#x2192; {{ replaced_with }}
+    {% else %}
+      Search for: {{ search_query }}
+    {% endif %}
+  </h1>
+</div>
+
+<div class="content search">
+  <p class="result">{{ hits | length }} pages found.</p>
+
+  {% if hits %}
+  <ul>
+    {% for hit in hits %}
+    <li style="margin-bottom: 0.75rem;">
+      <a href="{{ base_url }}/{{ hit.page_id }}"><strong>{{ hit.title }}</strong></a>
+      {% if hit.extract_html %}
+      <div class="meta">{{ hit.extract_html | safe }}</div>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="meta">No matching pages found.</p>
+  {% endif %}
+</div>
+{% endblock %}

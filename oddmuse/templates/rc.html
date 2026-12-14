@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-title-bar">
+  <h1>RecentChanges</h1>
+  <div class="page-actions">
+    <a href="{{ base_url }}/?action=rss">RSS Feed</a>
+    <a href="{{ base_url }}/?action=rc;raw=1">Raw</a>
+  </div>
+</div>
+
+<div class="content rc">
+  <p>
+    Updates in the last {{ days }} days
+    {% if rc_filter_only %}for {{ rc_filter_only }} only{% endif %}.
+    Show:
+    {% for d in config.rc_days %}
+      <a href="{{ base_url }}/?action=rc;days={{ d }}">{{ d }}d</a>{% if not loop.last %} · {% endif %}
+    {% endfor %}
+    · <a href="{{ base_url }}/?action=rc;days={{ days }};showedit={{ 0 if show_edits else 1 }}">{{ "Hide minor" if show_edits else "Show minor" }}</a>
+    · <a href="{{ base_url }}/?action=rc;days={{ days }};all={{ 0 if show_all else 1 }}">{{ "Latest only" if show_all else "All edits" }}</a>
+  </p>
+
+  <form method="get" action="{{ base_url }}/" class="form-inline" style="margin-bottom: 1rem;">
+    <input type="hidden" name="action" value="rc" />
+    <input type="hidden" name="days" value="{{ days }}" />
+    <input type="text" name="rcfilteronly" value="{{ rc_filter_only }}" placeholder="Filter pattern..." />
+    <button type="submit">Filter</button>
+  </form>
+
+  {% if grouped_entries %}
+    {% for day, items in grouped_entries %}
+      <h2 class="rc-day">{{ day }}</h2>
+      <ul class="rc-list">
+        {% for item in items %}
+        <li>
+          <span class="meta">{{ item.time_str }}</span>
+          <a href="{{ base_url }}/{{ item.page_id }}">{{ item.title }}</a>
+          <a class="meta" href="{{ base_url }}/?action=browse;id={{ item.page_id }};diff=1">(diff)</a>
+          <a class="meta" href="{{ base_url }}/?action=history;id={{ item.page_id }}">(history)</a>
+          {% if item.minor %}<span class="badge">minor</span>{% endif %}
+          {% if item.summary %}<span>— {{ item.summary }}</span>{% endif %}
+          <span class="meta">. . . {{ item.author }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% endfor %}
+  {% else %}
+    <p class="meta">No recent changes in this time range.</p>
+  {% endif %}
+
+  <p style="margin-top: 1.25rem;">
+    <a href="{{ base_url }}/?action=rc;from={{ prev_from }};upto={{ prev_upto }}">More...</a>
+  </p>
+</div>
+{% endblock %}

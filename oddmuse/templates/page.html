@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-title-bar">
+  <h1><a href="{{ base_url }}/?search={{ page.page_id }}">{{ display_title }}</a></h1>
+  <div class="page-actions">
+    {% if can_edit %}
+    <a href="{{ base_url }}/?action=edit;id={{ page.page_id }}">Edit this page</a>
+    {% else %}
+    <span class="meta">Read-only</span>
+    {% endif %}
+    <a href="{{ base_url }}/?action=history;id={{ page.page_id }}">History</a>
+    <a href="{{ base_url }}/?action=browse;id={{ page.page_id }};raw=1">Raw</a>
+    {% if page.exists %}
+    <a href="{{ base_url }}/?action=contrib;id={{ page.page_id }}">Contributors</a>
+    {% endif %}
+    {% if user.is_admin %}
+      {% if page_locked %}
+      <a href="{{ base_url }}/?action=pagelock;id={{ page.page_id }};set=0">Unlock page</a>
+      {% else %}
+      <a href="{{ base_url }}/?action=pagelock;id={{ page.page_id }};set=1">Lock page</a>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+{% if redirected_from %}
+<p class="meta">Redirected from <a href="{{ base_url }}/?action=browse;id={{ redirected_from }};redirect=0">{{ redirected_from.replace('_', ' ') }}</a></p>
+{% endif %}
+
+{% if viewing_revision %}
+<div class="message-banner">
+  Showing revision {{ viewing_revision }} of {{ display_title }}.
+  <a href="{{ base_url }}/{{ page.page_id }}">View current revision</a>
+</div>
+{% endif %}
+
+{% if diff_html %}
+<div class="content" style="margin-bottom: 1rem;">
+  <h3>Changes</h3>
+  {{ diff_html | safe }}
+</div>
+{% endif %}
+
+<div class="content browse">
+  {% if page.exists %}
+    {{ rendered_html | safe }}
+  {% else %}
+    <p>This page does not exist yet. {% if can_edit %}<a href="{{ base_url }}/?action=edit;id={{ page.page_id }}">Create {{ display_title }}</a>.{% endif %}</p>
+  {% endif %}
+
+  {% if show_comment_form %}
+  <div class="comment-box">
+    <h3>Add a comment</h3>
+    <form method="post" action="{{ base_url }}/">
+      <input type="hidden" name="title" value="{{ page.page_id }}" />
+      <div class="form-row">
+        <textarea name="aftertext" rows="5" style="min-height: 110px;" placeholder="Write a comment..."></textarea>
+      </div>
+      <div class="form-inline">
+        <input type="text" name="username" value="{{ user.username }}" placeholder="Username" />
+        <input type="text" name="summary" placeholder="Summary (optional)" />
+        <input type="submit" name="Save" value="Save" />
+        <input type="submit" name="Preview" value="Preview" class="secondary" />
+      </div>
+    </form>
+  </div>
+  {% endif %}
+</div>
+
+{% if page.exists %}
+<p class="meta" style="margin-top: 0.75rem;">
+  Last edited {{ last_edited }}
+  {% if page.username %}by {{ page.username }}{% endif %}
+  (revision {{ page.revision }})
+  {% if page.summary %} — {{ page.summary }}{% endif %}
+</p>
+{% endif %}
+{% endblock %}

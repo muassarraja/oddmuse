@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-title-bar">
+  <h1>Editing {{ display_title }}</h1>
+  <div class="page-actions">
+    <a href="{{ base_url }}/{{ page.page_id }}">Back to page</a>
+    <a href="{{ base_url }}/?action=history;id={{ page.page_id }}">History</a>
+  </div>
+</div>
+
+{% if preview_html %}
+<div class="content" style="margin-bottom: 1rem;">
+  <h3>Preview</h3>
+  {{ preview_html | safe }}
+</div>
+{% endif %}
+
+<div class="content edit">
+  {% if config.edit_note %}<div class="message-banner">{{ config.edit_note | safe }}</div>{% endif %}
+
+  <form method="post" action="{{ base_url }}/" enctype="multipart/form-data">
+    <input type="hidden" name="title" value="{{ page.page_id }}" />
+    <input type="hidden" name="oldtime" value="{{ page.ts }}" />
+    <div class="form-row">
+      <label for="text">Page content</label>
+      <textarea name="text" id="text">{{ edit_text }}</textarea>
+    </div>
+
+    <div class="form-row">
+      <label for="summary">Summary</label>
+      <input type="text" name="summary" id="summary" value="{{ summary }}" style="width: 100%;" placeholder="Briefly describe your change" />
+    </div>
+
+    <div class="form-row form-inline">
+      <div>
+        <label for="username">Username</label>
+        <input type="text" name="username" id="username" value="{{ user.username }}" placeholder="Anonymous" />
+      </div>
+      <div style="padding-top: 1.5rem;">
+        <label style="display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 400;">
+          <input type="checkbox" name="recent_edit" value="on" {% if minor %}checked{% endif %} />
+          Minor edit
+        </label>
+      </div>
+    </div>
+
+    {% if can_upload %}
+    <div class="form-row">
+      <label for="file">Or upload a file</label>
+      <input type="file" name="file" id="file" />
+    </div>
+    {% endif %}
+
+    <div class="form-inline" style="margin-top: 1rem;">
+      <input type="submit" name="Save" value="Save" />
+      <input type="submit" name="Preview" value="Preview" class="secondary" />
+    </div>
+  </form>
+</div>
+{% endblock %}

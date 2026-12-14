@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="{{ config.current_language }}">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ page_title }} — {{ config.site_name }}</title>
+  {% if robots %}<meta name="robots" content="{{ robots }}" />{% endif %}
+  {% if config.style_sheet %}<link rel="stylesheet" href="{{ config.style_sheet }}" />{% endif %}
+  <link rel="alternate" type="application/rss+xml" title="{{ config.site_name }} RSS" href="{{ base_url }}/?action=rss" />
+  {{ config.html_headers | safe }}
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="site-brand">
+        {% if config.logo_url %}<img src="{{ config.logo_url }}" alt="{{ config.site_name }}" height="28" />{% endif %}
+        <a class="site-name" href="{{ base_url }}/{{ config.home_page }}">{{ config.site_name }}</a>
+      </div>
+      <nav class="gotobar" aria-label="Primary">
+        <a href="{{ base_url }}/{{ config.home_page }}">{{ config.home_page.replace('_', ' ') }}</a>
+        <a href="{{ base_url }}/?action=rc">RecentChanges</a>
+        <a href="{{ base_url }}/?action=index">All Pages</a>
+        <a href="{{ base_url }}/?action=random">Random</a>
+        <a href="{{ base_url }}/?action=password">
+          {% if user.username %}{{ user.username }}{% else %}Login{% endif %}
+        </a>
+        {% if user.is_admin %}<a href="{{ base_url }}/?action=admin">Admin</a>{% endif %}
+      </nav>
+      <form class="search-form" method="get" action="{{ base_url }}/">
+        <input type="text" name="search" value="{{ search_query or '' }}" placeholder="Search wiki..." aria-label="Search" />
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  </header>
+
+  <div class="wrapper">
+    {% if message %}
+    <div class="message-banner">{{ message }}</div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+    <div class="wrapper close"></div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      {% block footer_links %}
+      <a href="{{ base_url }}/{{ config.home_page }}">Home</a>
+      <a href="{{ base_url }}/?action=rc">RecentChanges</a>
+      <a href="{{ base_url }}/?action=index">Index</a>
+      <a href="{{ base_url }}/?action=rss">RSS</a>
+      <a href="{{ base_url }}/?action=version">Version</a>
+      {% endblock %}
+    </div>
+    <div class="footer-meta">
+      {% if config.footer_note %}{{ config.footer_note | safe }}{% else %}Powered by Oddmuse (Python){% endif %}
+    </div>
+  </footer>
+</body>
+</html>

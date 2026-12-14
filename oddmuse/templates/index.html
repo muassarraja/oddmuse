@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-title-bar">
+  <h1>All Pages ({{ pages | length }})</h1>
+  <div class="page-actions">
+    <a href="{{ base_url }}/?action=index;raw=1">Raw list</a>
+  </div>
+</div>
+
+<div class="content index">
+  <form method="get" action="{{ base_url }}/" class="form-inline" style="margin-bottom: 1rem;">
+    <input type="hidden" name="action" value="index" />
+    <input type="text" name="filter" value="{{ filter_str }}" placeholder="Filter page titles..." />
+    <button type="submit">Filter</button>
+  </form>
+
+  {% if pages %}
+  <ul>
+    {% for p in pages %}
+    <li><a href="{{ base_url }}/{{ p.id }}">{{ p.title }}</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="meta">No pages found.</p>
+  {% endif %}
+</div>
+{% endblock %}
