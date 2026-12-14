@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-title-bar">
+  <h1>Administration</h1>
+</div>
+
+<div class="content admin">
+  <p>
+    Signed in as <strong>{{ user.username or "Anonymous" }}</strong>
+    {% if user.is_admin %}<span class="badge admin">Admin</span>{% endif %}
+  </p>
+
+  <h2>Site Controls</h2>
+  <ul>
+    <li>
+      Site edit lock:
+      {% if site_locked %}
+        <strong>Locked</strong> — <a href="{{ base_url }}/?action=editlock;set=0">Unlock site</a>
+      {% else %}
+        <strong>Unlocked</strong> — <a href="{{ base_url }}/?action=editlock;set=1">Lock site</a>
+      {% endif %}
+    </li>
+    <li><a href="{{ base_url }}/?action=maintain">Run maintenance</a> (expire keep files, delete DeletedPage pages, rotate rc.log)</li>
+    <li><a href="{{ base_url }}/?action=unlock">Force-release stale locks</a></li>
+    <li><a href="{{ base_url }}/?action=clear">Clear cache</a></li>
+    <li><a href="{{ base_url }}/?action=version">Version info</a></li>
+    <li><a href="{{ base_url }}/?action=debug">Debug info</a></li>
+  </ul>
+
+  <h2>Global Search &amp; Replace</h2>
+  <form method="post" action="{{ base_url }}/" class="form-inline">
+    <input type="text" name="search" placeholder="Search regex..." required />
+    <input type="text" name="replace" placeholder="Replacement..." required />
+    <button type="submit">Replace across wiki</button>
+  </form>
+</div>
+{% endblock %}

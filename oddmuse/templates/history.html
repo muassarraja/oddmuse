@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-title-bar">
+  <h1>History of {{ display_title }}</h1>
+  <div class="page-actions">
+    <a href="{{ base_url }}/{{ page_id }}">View page</a>
+    <a href="{{ base_url }}/?action=edit;id={{ page_id }}">Edit</a>
+    <a href="{{ base_url }}/?action=history;id={{ page_id }};raw=1">Raw history</a>
+  </div>
+</div>
+
+<div class="content history">
+  {% if revisions %}
+  <form method="get" action="{{ base_url }}/">
+    <input type="hidden" name="action" value="browse" />
+    <input type="hidden" name="id" value="{{ page_id }}" />
+    <input type="hidden" name="diff" value="1" />
+    <table class="wiki-table">
+      <thead>
+        <tr>
+          <th>Revision</th>
+          <th>Date</th>
+          <th>Author</th>
+          <th>Summary</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rev in revisions %}
+        <tr>
+          <td>
+            <a href="{{ base_url }}/?action=browse;id={{ page_id }};revision={{ rev.revision }}">
+              Revision {{ rev.revision }}
+            </a>
+            {% if rev.minor %}<span class="badge">minor</span>{% endif %}
+          </td>
+          <td class="meta">{{ rev.formatted_ts }}</td>
+          <td>{{ rev.username or "Anonymous" }}</td>
+          <td>{{ rev.summary }}</td>
+          <td>
+            <a href="{{ base_url }}/?action=browse;id={{ page_id }};diff=1;diffrevision={{ rev.revision }}">Diff</a>
+            {% if not loop.first %}
+            · <a href="{{ base_url }}/?action=rollback;id={{ page_id }};to={{ rev.ts }}">Rollback to here</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </form>
+  {% else %}
+  <p>No revision history for this page yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
